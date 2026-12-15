@@ -19,6 +19,10 @@ plugins {
 
 // Hilt JavaCompile tasks ignore the module toolchain, so force a Java 21 compiler.
 subprojects {
+    configurations.configureEach {
+        resolutionStrategy.force("org.jetbrains.kotlin:kotlin-metadata-jvm:2.5.0")
+    }
+
     tasks.withType<JavaCompile>().configureEach {
         javaCompiler.set(
             project.extensions.getByType<JavaToolchainService>().compilerFor {

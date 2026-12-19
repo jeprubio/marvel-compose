@@ -17,7 +17,7 @@ class FakeCharactersNetwork @Inject constructor(): CharactersNetwork {
                 current = 0,
                 total = 0,
             ),
-            characters = (offset .. offset + CHARACTERS_LIMIT).map {
+            characters = (offset until offset + CHARACTERS_LIMIT).map {
                 HeroDto(
                     id = it.toLong(),
                     name = "character $it",

@@ -1,7 +1,9 @@
 package com.rumosoft.marvelcompose.presentation
 
-import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
@@ -49,16 +51,17 @@ class CharactersScreenResult(
         textIsDisplayed(characterName)
     }
 
+    @OptIn(ExperimentalTestApi::class)
     fun moreCharactersLoaded() {
-        (21..40).forEach { characterId ->
-            try {
-                textIsDisplayed("character $characterId")
-                println("Found character $characterId")
-                return
-            } catch (e: ComposeTimeoutException) {
-                AssertionError("Couldn't find characters from 21 to 40", e)
-            }
-        }
+        // Page 2 items (21..40) are lazily composed, so they may exist off-screen:
+        // assert they are part of the tree rather than visible.
+        composeTestRule.waitUntilAtLeastOneExists(
+            SemanticsMatcher("text is a character from page 2 (21..40)") { node ->
+                node.config.getOrNull(SemanticsProperties.Text)
+                    ?.any { it.text.matches(Regex("character (2[1-9]|3\\d|40)")) } == true
+            },
+            timeoutMillis = 5_000,
+        )
     }
 
     fun characterDetailsAreDisplayed(characterName: String) {

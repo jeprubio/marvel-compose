@@ -102,7 +102,6 @@ dependencies {
     testImplementation(libs.junit.platform.launcher)
     testImplementation(libs.junit.platform.engine)
 
-    androidTestImplementation(platform(libs.compose.bom))
     androidTestImplementation(libs.androidx.test.core)
     androidTestImplementation(libs.androidx.test.rules)
     androidTestImplementation(libs.androidx.test.ext.junit)
@@ -117,6 +116,7 @@ dependencies {
 
     debugImplementation(libs.ui.tooling)
     debugImplementation(libs.ui.test.manifest)
+    debugImplementation(libs.leakcanary)
 
     debugImplementation(libs.glance.preview)
     debugImplementation(libs.glance.appwidget.preview)

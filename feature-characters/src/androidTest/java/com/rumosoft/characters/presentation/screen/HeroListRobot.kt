@@ -15,8 +15,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performTouchInput
-import androidx.compose.ui.test.swipeUp
+import androidx.compose.ui.test.performScrollToIndex
 import com.rumosoft.characters.infrastructure.sampleData.SampleData
 import com.rumosoft.characters.presentation.viewmodel.state.HeroListState
 import com.rumosoft.characters.presentation.viewmodel.state.HeroListSuccessResult
@@ -25,6 +24,7 @@ import com.rumosoft.components.presentation.theme.MarvelComposeTheme
 fun HeroListScreenTest.heroListRobot(func: HeroListRobot.() -> Unit) =
     HeroListRobot(composeTestRule).apply { func() }
 
+private const val ITEM_COUNT = 15
 private const val END_REACHED_TEXT = "End Reached"
 
 class HeroListRobot(private val composeTestRule: ComposeContentTestRule) {
@@ -44,7 +44,7 @@ class HeroListRobot(private val composeTestRule: ComposeContentTestRule) {
                     Box(modifier = Modifier.padding(innerPadding)) {
                         HeroListScreenContent(
                             heroListState = HeroListState.Success(
-                                characters = SampleData.charactersSample(15),
+                                characters = SampleData.charactersSample(ITEM_COUNT),
                             ),
                             onCharacterClick = {},
                             onEndReached = { endReached = true },
@@ -57,9 +57,7 @@ class HeroListRobot(private val composeTestRule: ComposeContentTestRule) {
     }
 
     fun scrollBottom() {
-        repeat(5) {
-            composeTestRule.onNodeWithTag(HeroListSuccessResult).performTouchInput { swipeUp() }
-        }
+        composeTestRule.onNodeWithTag(HeroListSuccessResult).performScrollToIndex(ITEM_COUNT - 1)
     }
 
     infix fun verify(func: HeroListResultRobot.() -> Unit) =

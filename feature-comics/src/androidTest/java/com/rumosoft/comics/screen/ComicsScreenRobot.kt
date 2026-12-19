@@ -15,8 +15,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performTouchInput
-import androidx.compose.ui.test.swipeUp
+import androidx.compose.ui.test.performScrollToIndex
 import com.rumosoft.comics.infrastructure.sampleData.SampleData
 import com.rumosoft.comics.presentation.screen.ComicsScreenContent
 import com.rumosoft.comics.presentation.screen.ComicsTopBar
@@ -27,6 +26,8 @@ fun ComicsScreenTest.comicsScreenRobot(func: ComicsScreenRobot.() -> Unit) =
     ComicsScreenRobot(composeTestRule).apply { func() }
 
 private const val END_REACHED_TEXT = "End Reached"
+
+private const val ITEM_COUNT = 20
 
 class ComicsScreenRobot(private val composeTestRule: ComposeContentTestRule) {
 
@@ -47,7 +48,7 @@ class ComicsScreenRobot(private val composeTestRule: ComposeContentTestRule) {
                     ) {
                         ComicsScreenContent(
                             comicListState = ComicListState.Success(
-                                comics = SampleData.comicsSample(20),
+                                comics = SampleData.comicsSample(ITEM_COUNT),
                             ),
                             onComicClick = {},
                             onEndReached = { endReached = true },
@@ -60,9 +61,7 @@ class ComicsScreenRobot(private val composeTestRule: ComposeContentTestRule) {
     }
 
     fun scrollBottom() {
-        repeat(5) {
-            composeTestRule.onNodeWithTag(ComicListState.SuccessResult).performTouchInput { swipeUp() }
-        }
+        composeTestRule.onNodeWithTag(ComicListState.SuccessResult).performScrollToIndex(ITEM_COUNT - 1)
     }
 
     infix fun verify(func: ComicsScreenResultRobot.() -> Unit) =

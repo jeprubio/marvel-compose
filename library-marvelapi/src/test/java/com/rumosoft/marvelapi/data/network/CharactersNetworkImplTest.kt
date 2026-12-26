@@ -10,9 +10,11 @@ import com.rumosoft.marvelapi.data.network.apimodels.ImageDto
 import com.rumosoft.marvelapi.data.network.apimodels.SearchData
 import io.mockk.MockKAnnotations
 import io.mockk.coEvery
+import io.mockk.coVerify
 import io.mockk.impl.annotations.MockK
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertSame
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtendWith
@@ -26,6 +28,7 @@ internal class CharactersNetworkImplTest {
     private val heroId = 42L
     private val offset = 0
     private val limit = 20
+    private val serviceException = Exception("Service error")
 
     init {
         MockKAnnotations.init(this)
@@ -60,7 +63,8 @@ internal class CharactersNetworkImplTest {
 
             val response = `when getHeroes gets called on the network`()
 
-            `then the response should be of type Error`(response)
+            `then the response should fail with the service exception`(response)
+            coVerify(exactly = 1) { marvelService.getHeroes(offset = offset, limit = limit) }
         }
 
     @Test
@@ -101,7 +105,7 @@ internal class CharactersNetworkImplTest {
 
             val response = `when getHeroDetails gets called on the network`()
 
-            `then the hero details response should be of type Error`(response)
+            `then the response should fail with the service exception`(response)
         }
 
     @Test
@@ -111,7 +115,7 @@ internal class CharactersNetworkImplTest {
 
             val response = `when getComicThumbnail gets called on the network`()
 
-            `then the getComicThumbnail response should be of type Error`(response)
+            `then the response should fail with the service exception`(response)
         }
 
     private fun `given a response is returned when getHeroes gets called on the service`() {
@@ -172,7 +176,7 @@ internal class CharactersNetworkImplTest {
     }
 
     private fun `given an exception is thrown when searchHero gets called on the service`() {
-        coEvery { marvelService.searchHero(heroId) } throws Exception()
+        coEvery { marvelService.searchHero(heroId) } throws serviceException
     }
 
     private fun `given a response is returned when searchComic gets called on the service`() {
@@ -283,11 +287,11 @@ internal class CharactersNetworkImplTest {
         }
 
     private fun `given an exception is thrown when getHeroes gets called on the service`() {
-        coEvery { marvelService.getHeroes() } throws Exception()
+        coEvery { marvelService.getHeroes(offset = offset, limit = limit) } throws serviceException
     }
 
     private fun `given an exception is thrown when searchComic gets called on the service`() {
-        coEvery { marvelService.searchComic(any()) } throws Exception()
+        coEvery { marvelService.searchComic(comicId) } throws serviceException
     }
 
     private fun `given a response where offset plus count equals total`() {
@@ -454,8 +458,8 @@ internal class CharactersNetworkImplTest {
         assertTrue(response.isFailure)
     }
 
-    private fun `then the getComicThumbnail response should be of type Error`(response: Result<String>) {
-        assertTrue(response.isFailure)
+    private fun `then the response should fail with the service exception`(response: Result<*>) {
+        assertSame(serviceException, response.exceptionOrNull())
     }
 
     private fun `then hasMorePages should be false`(response: Result<HeroesResult>) {

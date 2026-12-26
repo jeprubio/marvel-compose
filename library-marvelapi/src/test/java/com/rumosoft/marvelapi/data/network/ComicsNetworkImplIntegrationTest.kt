@@ -3,6 +3,7 @@ package com.rumosoft.marvelapi.data.network
 import com.rumosoft.libraryTests.FileReader
 import com.rumosoft.libraryTests.TestCoroutineExtension
 import com.rumosoft.marvelapi.data.network.apimodels.ComicDto
+import com.rumosoft.marvelapi.data.network.apimodels.PaginationInfo
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import okhttp3.MediaType.Companion.toMediaType
@@ -63,6 +64,7 @@ internal class ComicsNetworkImplIntegrationTest {
 
             `then the response should be of type Success`(response)
             `then there should be one element in the returned data`(response)
+            `then the pagination info should describe a single page`(response)
             `then the request path should be the comics list path`()
         }
 
@@ -133,6 +135,13 @@ internal class ComicsNetworkImplIntegrationTest {
 
     private fun <T> `then the response should be of type Error`(response: Result<T>) {
         Assertions.assertTrue(response.isFailure)
+    }
+
+    private fun `then the pagination info should describe a single page`(response: Result<ComicsResult>) {
+        assertEquals(
+            PaginationInfo(current = 1, total = 1, hasMorePages = false),
+            response.getOrThrow().paginationInfo,
+        )
     }
 
     private fun `then the request path should be the comics list path`() {

@@ -16,7 +16,7 @@ class FakeComicsNetwork @Inject constructor(): ComicsNetwork {
                 current = 0,
                 total = 0,
             ),
-            comics = (offset..offset + limit).map {
+            comics = (offset until offset + limit).map {
                 ComicDto(
                     id = it,
                     title = "comic $it",

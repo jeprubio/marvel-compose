@@ -9,7 +9,7 @@ import kotlinx.serialization.Serializable
 data class ComicDto(
     val id: Int,
     val digitalId: Int? = null,
-    val title: String?,
+    val title: String? = null,
     val pageCount: Int? = null,
     val description: String? = null,
     val thumbnail: ImageDto? = null,

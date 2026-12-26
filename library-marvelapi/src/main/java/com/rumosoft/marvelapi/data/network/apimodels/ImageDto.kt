@@ -6,8 +6,8 @@ import kotlinx.serialization.Serializable
 @Keep
 @Serializable
 data class ImageDto(
-    val path: String?,
-    val extension: String?,
+    val path: String? = null,
+    val extension: String? = null,
 )
 
 fun ImageDto.toThumbnailUrl(): String? {

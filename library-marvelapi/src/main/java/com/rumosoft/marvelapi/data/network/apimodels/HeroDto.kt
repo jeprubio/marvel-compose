@@ -8,7 +8,7 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class HeroDto(
     val id: Long,
-    val name: String?,
+    val name: String? = null,
     val description: String? = null,
     val modified: String? = null,
     @SerialName("resourceURI")
@@ -28,8 +28,8 @@ data class UrlDto(
 @Keep
 @Serializable
 data class ComicsDto(
-    val available: Int?,
-    val returned: Int?,
+    val available: Int? = null,
+    val returned: Int? = null,
     @SerialName("collectionURI")
     val collectionUri: String? = null,
     val items: List<ComicSummaryDto>? = null,

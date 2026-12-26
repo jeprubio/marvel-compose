@@ -6,7 +6,6 @@ import com.rumosoft.characters.domain.model.Character
 import com.rumosoft.characters.domain.usecase.GetCharacterDetailsUseCase
 import com.rumosoft.characters.domain.usecase.GetComicThumbnailUseCase
 import com.rumosoft.characters.presentation.viewmodel.state.DetailsState
-import com.rumosoft.marvelapi.infrastructure.extensions.update
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -62,7 +61,7 @@ class DetailsViewModel @Inject constructor(
         coroutineScope {
             character.comics
                 .filter { it.thumbnail.isNullOrEmpty() }
-                .mapIndexed { index, comic ->
+                .map { comic ->
                     async {
                         val comicId = comic.url.split("/").lastOrNull()?.toIntOrNull()
                             ?: return@async
@@ -70,10 +69,9 @@ class DetailsViewModel @Inject constructor(
                             detailsState.update { currentState ->
                                 val currentHero = (currentState as? DetailsState.Success)?.character
                                     ?: return@update currentState
-                                val updatedComics = currentHero.comics.update(
-                                    index = index,
-                                    item = comic.copy(thumbnail = thumb),
-                                )
+                                val updatedComics = currentHero.comics.map {
+                                    if (it.url == comic.url) it.copy(thumbnail = thumb) else it
+                                }
                                 DetailsState.Success(currentHero.copy(comics = updatedComics))
                             }
                         }

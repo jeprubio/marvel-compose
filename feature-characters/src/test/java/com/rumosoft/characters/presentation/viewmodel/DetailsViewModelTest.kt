@@ -1,5 +1,6 @@
 package com.rumosoft.characters.presentation.viewmodel
 
+import com.rumosoft.characters.domain.model.ComicSummary
 import com.rumosoft.characters.domain.usecase.GetCharacterDetailsUseCase
 import com.rumosoft.characters.domain.usecase.GetComicThumbnailUseCase
 import com.rumosoft.characters.infrastructure.sampleData.SampleData
@@ -9,6 +10,7 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
+import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtendWith
@@ -81,6 +83,31 @@ internal class DetailsViewModelTest {
             detailsViewModel.retry()
 
             coVerify(exactly = 2) { getCharacterDetailsUseCase.invoke(hero.id) }
+        }
+    }
+
+    @Test
+    fun `When some comics already have a thumbnail each loaded thumbnail is set on its own comic`() {
+        runTest {
+            val withThumbnail = ComicSummary(title = "Comic 1", url = "comics/1", thumbnail = "existing")
+            val firstWithout = ComicSummary(title = "Comic 2", url = "comics/2")
+            val secondWithout = ComicSummary(title = "Comic 3", url = "comics/3")
+            coEvery { getCharacterDetailsUseCase.invoke(hero.id) } returns
+                Result.success(hero.copy(comics = listOf(withThumbnail, firstWithout, secondWithout)))
+            coEvery { getComicThumbnailUseCase.invoke(2) } returns Result.success("thumbnail 2")
+            coEvery { getComicThumbnailUseCase.invoke(3) } returns Result.success("thumbnail 3")
+
+            `when view model is initialised`()
+
+            val state = detailsViewModel.detailsState.value as DetailsState.Success
+            assertEquals(
+                listOf(
+                    withThumbnail,
+                    firstWithout.copy(thumbnail = "thumbnail 2"),
+                    secondWithout.copy(thumbnail = "thumbnail 3"),
+                ),
+                state.character.comics,
+            )
         }
     }
 

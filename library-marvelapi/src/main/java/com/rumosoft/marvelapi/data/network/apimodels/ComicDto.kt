@@ -17,8 +17,4 @@ data class ComicDto(
     val resourceUri: String? = null,
 )
 
-fun ComicDto.getThumbnail(): String? {
-    return thumbnail?.path?.takeIf { "image_not_available" !in it }?.let {
-        "${thumbnail.path}.${thumbnail.extension}"
-    }
-}
+fun ComicDto.getThumbnail(): String? = thumbnail?.toThumbnailUrl()
